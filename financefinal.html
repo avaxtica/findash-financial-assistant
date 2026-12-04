@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinDash – Financial Services Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0a1f44;--navy2:#16408a;--green:#14b37d;--mint:#d9f7ea;--bg:#eaf0f8;--tx:#14233f;--mut:#6a7a94;--bd:#dde5f0;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,'Segoe UI',Arial,sans-serif;color:var(--tx);background:var(--bg);display:flex;min-height:100vh}
+aside{width:230px;margin:14px;border-radius:22px;background:linear-gradient(170deg,#0a1f44,#16408a 70%,#0f6b66);color:#c5d4ee;padding:22px 12px;position:sticky;top:14px;height:calc(100vh - 28px);flex-shrink:0}
+.logo{color:#fff;font-weight:700;font-size:20px;margin:0 8px}.logo small{display:block;font-size:10px;font-weight:400;color:#9db4dc;margin-top:4px}
+.nav{margin-top:22px}.nav a{display:block;padding:11px 14px;margin:4px 0;cursor:pointer;border-radius:12px;font-size:14px}.nav a:hover{background:#ffffff1c}.nav a.on{background:#fff;color:var(--navy);font-weight:600}
+main{flex:1;padding:22px 26px 40px 8px;min-width:0}section{display:none}section.on{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:26px}.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.hero{border-radius:22px;padding:30px;color:#fff;background:linear-gradient(120deg,#0a1f44,#16408a 60%,#14b37d);margin-bottom:18px}.hero h2{color:#fff}.hero p{max-width:540px;color:#d5e3fb}
+.card{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px #0a1f4412}.card h4{color:var(--navy);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--bd);border-left:5px solid var(--green);border-radius:16px;padding:14px 16px}.kpi small{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:21px;color:var(--navy);margin-top:4px}
+.mod{cursor:pointer;margin:0}.mod:hover{background:var(--navy);color:#c5d4ee}.mod:hover h4{color:#fff}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:5px;font-weight:500}
+input,select{padding:9px 11px;border:1.5px solid #d3dcea;border-radius:10px;font-size:14px;width:100%;font-family:inherit;background:#f9fbfe}input:focus,select:focus{outline:2px solid var(--green);border-color:var(--green)}
+button{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit}
+button.g{background:var(--green)}button.o{background:#fff;color:var(--mut);border:1px solid #cbd5e1}button.x{background:none;color:var(--mut);padding:2px 8px}button.x:hover{color:var(--bad)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.pills button{background:#fff;color:var(--navy);border:1px solid var(--bd)}.pills button.on{background:var(--navy);color:#fff}
+.src{border:1.5px dashed #c3d2ea;border-radius:14px;padding:12px;margin:10px 0;background:#f6f9fe}.src h4{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0;align-items:end}
+.m{padding:11px 14px;border-radius:10px;margin:10px 0;font-size:14px;border-left:5px solid}.err{background:#fdecea;color:#a12a1f;border-color:#e0483a}.ok{background:#e4f8f0;color:#0e7350;border-color:#14b37d}.warn{background:#fff4de;color:#8a5a00;border-color:#f2b84b}
+.tw{overflow:auto;max-height:420px;margin-top:14px;border:1px solid var(--bd);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:var(--navy);color:#fff;padding:9px;text-align:right;position:sticky;top:0}td{padding:8px 9px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}tr.best td{background:var(--mint)}table.h td{text-align:left}table.h td.res{text-align:right;font-weight:600}
+.ch{height:260px}.fe{display:none;color:var(--bad);font-size:12px}.bad .fe{display:block}.bad input{border-color:var(--bad)}
+.rr{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--bd)}.rr b{color:var(--navy);font-size:18px}
+@media(max-width:800px){body{flex-direction:column}aside{width:auto;height:auto;position:static}.nav{display:flex;overflow-x:auto}.nav a{white-space:nowrap}main{padding:6px 12px 30px}}
+</style></head><body>
+<aside><div class="logo">₹ FinDash<small>Financial Services Assistant<br>MIT-VPU · BS3210</small></div>
+<div class="nav" id="nav"><a data-s="ov" class="on">Overview</a><a data-s="tvm">Time Value of Money</a><a data-s="coc">Cost of Capital</a><a data-s="cb">Capital Budgeting</a><a data-s="wc">Working Capital</a><a data-s="hist">History <span id="hc"></span></a></div></aside>
+<main>
+<section id="ov" class="on"><div class="hero"><h2>Welcome, Finance Manager</h2><p>Time value of money, cost of capital, capital budgeting and working capital in one place. Your latest results appear below.</p></div>
+<div class="grid"><div class="kpi"><small>WACC</small><b id="k1">—</b></div><div class="kpi"><small>Project NPV</small><b id="k2">—</b></div><div class="kpi"><small>Net working capital</small><b id="k3">—</b></div><div class="kpi"><small>Cash conversion cycle</small><b id="k4">—</b></div></div>
+<div class="grid"><div class="card mod" onclick="go('tvm')"><h4>Time Value of Money</h4>Future and present value, simple and compound interest, EMI, amortization and scenarios.</div><div class="card mod" onclick="go('coc')"><h4>Cost of Capital</h4>Cost of each source of finance and WACC.</div><div class="card mod" onclick="go('cb')"><h4>Capital Budgeting</h4>Payback, ARR, NPV, IRR, PI and a verdict.</div><div class="card mod" onclick="go('wc')"><h4>Working Capital</h4>Operating cycle, cash conversion cycle and recommendations.</div></div>
+<div class="card"><h4>Sustainability and responsible business practices</h4><ul style="margin:6px 0 0 18px;padding:0;font-size:14px;line-height:1.7"><li><b>Financing:</b> green or sustainability-linked loans and bonds can lower the cost of debt for projects with clear environmental benefits.</li><li><b>Investment decisions:</b> include energy savings, waste reduction and compliance costs in project cash flows, and test NPV at a slightly higher discount rate for risky or polluting projects.</li><li><b>Working capital:</b> pay suppliers, especially MSMEs, on time (the MSMED Act sets a 45-day limit), and cut excess inventory to reduce waste.</li><li><b>Governance:</b> keep transparent accounts, avoid excessive leverage, and report ESG progress to investors and lenders.</li></ul></div></section>
+
+<section id="tvm"><h2>Time Value of Money</h2><p class="sub">Seven calculators. Every calculation is saved to History.</p><div class="pills" id="tvtabs"></div><div id="tvpanels"></div></section>
+
+<section id="coc"><h2>Cost of Capital</h2><p class="sub">Individual costs of finance and WACC.</p>
+<div class="card"><div class="row"><label>Source of finance<select id="st"><option value="eq">Equity Shares</option><option value="re">Retained Earnings</option><option value="ps">Preference Shares</option><option value="bl">Bank Loan</option><option value="db">Debentures</option><option value="bd">Bonds</option></select></label><label>Weights<select id="wm"><option value="b">Book value</option><option value="m">Market value</option></select></label><button class="g" onclick="addSrc()">+ Add source</button></div>
+<div id="srcs"></div><button onclick="calcCoC()">Calculate WACC</button><div id="coc-m"></div></div>
+<div id="coc-o" style="display:none"><div class="grid" id="coc-k"></div><div class="card" id="coc-t"></div><div class="card"><h4>Capital structure</h4><div class="ch"><canvas id="c1"></canvas></div></div></div>
+<div class="card"><b>Methods:</b> Equity Ke = D1/[P0(1–f)] + g. Retained earnings Ke = D1/P0 + g. Preference Kp = Dividend / Net proceeds. Debt: Kd = I/NP if perpetual, otherwise YTM by bisection so that NP = ΣI/(1+r)ᵗ + RV/(1+r)ⁿ; after-tax Kd = Kd(1–T). Net proceeds = Issue price × (1 – flotation %).</div></section>
+
+<section id="cb"><h2>Capital Budgeting</h2><p class="sub">Evaluate an investment with six measures.</p>
+<div class="card"><div class="row"><label>Project name<input id="pn" value="New Plant"></label><label>Initial investment (₹)<input id="inv" type="number" value="100000"></label><label>Years<input id="yrs" type="number" value="5" onchange="yrsRender()"></label><label>Discount rate (%)<input id="dr" type="number" value="10"></label></div>
+<div class="row"><label>Cash flow type<select id="cft" onchange="yrsRender()"><option value="u">Uneven (different each year)</option><option value="e">Even (same every year)</option></select></label><label>Tax rate (%)<input id="tx" type="number" value="25"></label><label>Required ARR (%), optional<input id="rarr" type="number" value="15"></label></div>
+<div id="cfs"></div><button onclick="calcCB()">Evaluate project</button><div id="cb-m"></div></div>
+<div id="cb-o" style="display:none"><div class="grid" id="cb-k"></div><div id="cb-r"></div><div class="tw" id="cb-t"></div><div class="card" style="margin-top:16px"><h4>Cumulative cash flow</h4><div class="ch"><canvas id="c3"></canvas></div></div></div>
+<div class="card"><b>Conventions:</b> ARR = average accounting profit ÷ average investment; profit = (average cash flow – straight-line depreciation) × (1 – tax), depreciation = Investment/Years, no salvage value. Payback uses cumulative cash flow with interpolation. IRR uses bisection between –99% and 1000%.</div></section>
+
+<section id="wc"><h2>Working Capital</h2><p class="sub">Requirement and cycle analysis. Sample values are pre-filled; replace them with your own.</p>
+<div class="card"><div class="grid" id="wf"></div><button onclick="calcWC()">Analyse working capital</button><div id="wc-m"></div></div>
+<div id="wc-o" style="display:none"><div class="grid" id="wc-k"></div><div class="card"><h4>Recommendations</h4><div id="wc-r"></div></div><div class="card"><h4>Cycle (days)</h4><div class="ch"><canvas id="c5"></canvas></div></div></div>
+<div class="card"><b>Formulas:</b> GWC = Current assets; NWC = CA – CL; IHP = Inventory/COGS × days; DCP = Receivables/Credit sales × days; CPP = Payables/Credit purchases × days; Operating cycle = IHP + DCP; CCC = IHP + DCP – CPP.</div></section>
+
+<section id="hist"><h2>Calculation History</h2><p class="sub">Every calculation is saved here automatically, newest first, in this browser only.</p>
+<div class="row"><label>Filter<select id="hf"></select></label><button class="o" id="hclear" style="flex:0">Clear all history</button></div><div class="tw" id="hwrap"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),num=id=>parseFloat($(id).value),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(v),pc=x=>x.toFixed(2)+'%';
+const msg=(id,c,t)=>$(id).innerHTML=t?`<div class="m ${c}">${t}</div>`:'';
+const kpi=(l,v)=>`<div class="kpi"><small>${l}</small><b>${v}</b></div>`;
+function go(s){document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id==s));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.s==s))}
+$('nav').onclick=e=>{const a=e.target.closest('a');if(a)go(a.dataset.s)};
+const CH={},COL=['#16408a','#14b37d','#f2b84b','#e0483a','#7a5af8','#0a1f44'];
+function mk(id,type,labels,data,label){if(typeof Chart=='undefined')return;CH[id]&&CH[id].destroy();CH[id]=new Chart($(id),{type,data:{labels,datasets:[{label,data,backgroundColor:type=='line'?'#14b37d33':COL,borderColor:'#14b37d',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type=='doughnut'}}}})}
+
+/* ---------- History ---------- */
+const KEY='findash-history-v1';let mem=[];
+const loadH=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return mem}};
+const saveH=h=>{mem=h;try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){}};
+function addH(calc,inputs,result){const h=loadH();h.unshift({calc,inputs,result,time:Date.now()});saveH(h.slice(0,200));renderH()}
+function renderH(){const all=loadH(),f=$('hf').value;$('hc').textContent=all.length?'('+all.length+')':'';
+ const r=all.map((h,i)=>({h,i})).filter(x=>!f||x.h.calc==f);
+ $('hwrap').innerHTML=r.length?`<table class="h"><thead><tr><th>Date and time</th><th>Calculator</th><th>Inputs</th><th>Result</th><th></th></tr></thead><tbody>${r.map(({h,i})=>`<tr><td>${new Date(h.time).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</td><td>${esc(h.calc)}</td><td>${esc(h.inputs)}</td><td class="res">${esc(h.result)}</td><td><button class="x" title="Delete" data-del="${i}">✕</button></td></tr>`).join('')}</tbody></table>`:'<p style="padding:24px;text-align:center;color:var(--mut)">No calculations yet. Run any calculator and it will appear here.</p>'}
+$('hclear').onclick=()=>{if(confirm('Delete all saved calculations?')){saveH([]);renderH()}};
+
+/* ---------- Time Value of Money ---------- */
+const P={id:'p',label:'Principal amount (₹)',ph:'e.g. 100000'},R=(label='Annual interest rate (%)',ph='e.g. 8')=>({id:'r',label,ph,zero:true}),T=(label='Time period (years)',ph='e.g. 5')=>({id:'t',label,ph});
+const emiOf=(p,r,y)=>{const m=r/1200,n=y*12;return m===0?p/n:p*m/(1-Math.pow(1+m,-n))};
+const KS=[{id:'k',label:'Cash flow type',opts:[[0,'Lump sum'],[1,'Ordinary annuity (payment at year end)'],[2,'Annuity due (payment at year start)']],def:0}];
+const CALCS=[
+{id:'fv',title:'Future Value',btn:'Calculate future value',desc:'What a lump sum, or a series of yearly payments (annuity or annuity due), grows to at a fixed annual rate.',fields:[{id:'p',label:'Amount (₹): lump sum or yearly payment',ph:'e.g. 100000'},R(),T('Time period (years)')],selects:KS,run:v=>{const r=v.r/100,t=v.t;let f,inv;if(v.k==0){f=v.p*Math.pow(1+r,t);inv=v.p}else{f=(r?v.p*(Math.pow(1+r,t)-1)/r:v.p*t)*(v.k==2?1+r:1);inv=v.p*t}return{rows:[[v.k?'Total payments':'Amount invested',inr(inv)],['Total growth',inr(f-inv)],['Future value',inr(f),1]],main:inr(f)}}},
+{id:'pv',title:'Present Value',btn:'Calculate present value',desc:"Discounts a future lump sum, or a series of yearly payments (annuity or annuity due), back to today's terms.",fields:[{id:'p',label:'Amount (₹): future value or yearly payment',ph:'e.g. 150000'},R('Discount rate (%)'),T()],selects:KS,run:v=>{const r=v.r/100,t=v.t;let p,fut;if(v.k==0){p=v.p/Math.pow(1+r,t);fut=v.p}else{p=(r?v.p*(1-Math.pow(1+r,-t))/r:v.p*t)*(v.k==2?1+r:1);fut=v.p*t}return{rows:[[v.k?'Total payments':'Future value',inr(fut)],['Discount applied',inr(fut-p)],['Present value',inr(p),1]],main:inr(p)}}},
+{id:'si',title:'Simple Interest',btn:'Calculate simple interest',desc:'Interest earned on the original principal only.',fields:[{id:'p',label:'Principal (₹)',ph:'e.g. 50000'},R('Interest rate (% per year)','e.g. 6'),T('Time (years)','e.g. 3')],run:v=>{const i=v.p*v.r*v.t/100;return{rows:[['Interest earned',inr(i)],['Maturity value',inr(v.p+i),1]],main:inr(v.p+i)}}},
+{id:'ci',title:'Compound Interest',btn:'Calculate compound interest',desc:'Interest on principal and accumulated interest, at a chosen compounding frequency.',fields:[{id:'p',label:'Principal (₹)',ph:'e.g. 50000'},R(),T('Time (years)','e.g. 4')],
+ selects:[{id:'n',label:'Compounding frequency',opts:[[1,'Annually (1/yr)'],[2,'Semi-annually (2/yr)'],[4,'Quarterly (4/yr)'],[12,'Monthly (12/yr)'],[365,'Daily (365/yr)']],def:4}],
+ run:v=>{const m=v.p*Math.pow(1+v.r/100/v.n,v.n*v.t);return{rows:[['Compound interest',inr(m-v.p)],['Maturity value',inr(m),1]],main:inr(m)}}},
+{id:'emi',title:'EMI',btn:'Calculate EMI',desc:'Fixed monthly instalment needed to repay a loan over its tenure.',fields:[{id:'p',label:'Loan amount (₹)',ph:'e.g. 2000000'},R(undefined,'e.g. 8.5'),T('Loan tenure (years)','e.g. 20')],run:v=>{const e=emiOf(v.p,v.r,v.t),tot=e*v.t*12;return{rows:[['Monthly EMI',inr(e),1],['Total payment',inr(tot)],['Total interest payable',inr(tot-v.p)]],main:inr(e)+' / month'}}},
+{id:'amort',title:'Loan Amortization',btn:'Generate schedule',desc:'Month-by-month breakdown of opening balance, interest, principal, EMI and closing balance.',fields:[{id:'p',label:'Loan amount (₹)',ph:'e.g. 500000'},R(undefined,'e.g. 9'),T('Tenure (years)','e.g. 3')],
+ run:v=>{const e=emiOf(v.p,v.r,v.t),m=v.r/1200,n=Math.round(v.t*12);let b=v.p,ti=0,body='';
+  for(let k=1;k<=n;k++){const i=b*m,pp=e-i,o=b;b=Math.max(0,b-pp);ti+=i;body+=`<tr><td>${k}</td><td>${inr(o)}</td><td>${inr(i)}</td><td>${inr(pp)}</td><td>${inr(e)}</td><td>${inr(b)}</td></tr>`}
+  return{rows:[['Monthly EMI',inr(e),1],['Total interest payable',inr(ti)]],main:inr(e)+' / month',table:`<thead><tr><th>Month</th><th>Opening balance</th><th>Interest</th><th>Principal repaid</th><th>EMI</th><th>Closing balance</th></tr></thead><tbody>${body}</tbody>`}}},
+{id:'scenario',title:'Scenario Analysis',btn:'Compare scenarios',desc:'Compares one amount and period across four return scenarios.',fields:[P,T()],
+ run:v=>{const sc=[['Conservative',6],['Balanced',8],['Growth',10],['Optimistic',12]].map(([n,r])=>({n,r,f:v.p*Math.pow(1+r/100,v.t)})),best=sc.reduce((a,c)=>c.f>a.f?c:a);
+  return{rows:null,main:`Best: ${best.n} (${best.r}%) → ${inr(best.f)}`,table:`<thead><tr><th>Scenario</th><th>Rate</th><th>Future value</th><th>Growth</th></tr></thead><tbody>${sc.map(s=>`<tr class="${s==best?'best':''}"><td>${s.n}</td><td>${s.r}%</td><td>${inr(s.f)}</td><td>${inr(s.f-v.p)}</td></tr>`).join('')}</tbody>`}}}];
+CALCS.forEach((c,i)=>{
+ $('tvtabs').insertAdjacentHTML('beforeend',`<button data-t="${c.id}" class="${i?'':'on'}">${c.title}</button>`);
+ const f=c.fields.map(x=>`<label>${x.label}<input type="number" id="${c.id}-${x.id}" placeholder="${x.ph}" min="0" step="any"><span class="fe"></span></label>`).join('');
+ const s=(c.selects||[]).map(x=>`<label>${x.label}<select id="${c.id}-${x.id}">${x.opts.map(o=>`<option value="${o[0]}" ${o[0]==x.def?'selected':''}>${o[1]}</option>`).join('')}</select></label>`).join('');
+ $('tvpanels').insertAdjacentHTML('beforeend',`<div class="tp" id="tp-${c.id}" style="${i?'display:none':''}"><div class="card"><p class="sub" style="margin:0 0 6px">${c.desc}</p><div class="row">${f}${s}</div><button data-calc="${c.id}">${c.btn}</button> <button class="o" data-reset="${c.id}">Reset</button></div><div class="card" id="${c.id}-res" style="display:none"></div><div class="tw" id="${c.id}-tbl" style="display:none"><table></table></div></div>`)});
+$('tvtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tvtabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.tp').forEach(p=>p.style.display=p.id=='tp-'+b.dataset.t?'':'none')};
+function setErr(id,bad,t){const l=$(id).parentElement;l.classList.toggle('bad',bad);l.querySelector('.fe').textContent=bad?t:''}
+function calcTVM(id){const c=CALCS.find(x=>x.id==id),v={};let ok=true;
+ c.fields.forEach(f=>{const raw=$(`${id}-${f.id}`).value,val=Number(raw),bad=raw===''||!Number.isFinite(val)||(f.zero?val<0:val<=0);setErr(`${id}-${f.id}`,bad,f.zero?'Enter a rate of 0 or higher.':'Enter a value greater than 0.');if(bad)ok=false;v[f.id]=val});
+ if(!ok)return;(c.selects||[]).forEach(x=>v[x.id]=Number($(`${id}-${x.id}`).value));
+ const out=c.run(v),res=$(id+'-res');
+ res.innerHTML=out.rows?out.rows.map(r=>`<div class="rr"><span>${r[0]}</span><b ${r[2]?'style="color:var(--green);font-size:22px"':''}>${r[1]}</b></div>`).join(''):`<div class="rr"><span>Strongest outcome</span><b>${out.main}</b></div>`;res.style.display='block';
+ const tw=$(id+'-tbl');if(out.table){tw.querySelector('table').innerHTML=out.table;tw.style.display='block'}
+ const inputs=c.fields.map(f=>`${f.label.replace(/ \(.*\)/,'')}: ${f.id=='p'?inr(v[f.id]):v[f.id]}${f.id=='r'?'%':f.id=='t'?' yr':''}`).join(' | ')+(c.selects||[]).map(x=>` | ${x.label}: ${x.opts.find(o=>o[0]==v[x.id])[1]}`).join('');
+ addH(c.title,inputs,out.main)}
+function resetTVM(id){const c=CALCS.find(x=>x.id==id);c.fields.forEach(f=>{$(`${id}-${f.id}`).value='';setErr(`${id}-${f.id}`,false,'')});$(id+'-res').style.display='none';$(id+'-tbl').style.display='none'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.calc)calcTVM(b.dataset.calc);if(b.dataset.reset)resetTVM(b.dataset.reset);if(b.dataset.del){const h=loadH();h.splice(+b.dataset.del,1);saveH(h);renderH()}});
+
+/* ---------- Cost of Capital ---------- */
+const DEBT=[['i','Annual interest per unit (₹)',10],['p','Issue price (₹)',98],['f','Flotation cost (%)',2],['rv','Redemption value (₹)',100],['n','Years to maturity (0 = perpetual)',5],['t','Tax rate (%)',25]],COM=[['bv','Book value (₹)',500000],['mv','Market value (₹)',550000]];
+const SRC={eq:['Equity Shares',[['d','Expected dividend D1 (₹)',5],['p','Market price P0 (₹)',100],['f','Flotation cost (%)',2],['g','Growth rate (%)',6]]],re:['Retained Earnings',[['d','Expected dividend D1 (₹)',5],['p','Market price P0 (₹)',100],['g','Growth rate (%)',6]]],ps:['Preference Shares',[['d','Annual dividend per share (₹)',9],['p','Issue price (₹)',100],['f','Flotation cost (%)',2]]],bl:['Bank Loan',[['i','Interest rate (%)',10],['t','Tax rate (%)',25]]],db:['Debentures',DEBT],bd:['Bonds',DEBT]};
+let sid=0;
+function addSrc(){const k=$('st').value,[n,fs]=SRC[k];$('srcs').insertAdjacentHTML('beforeend',`<div class="src" data-k="${k}"><h4>${n}<button class="x" onclick="this.closest('.src').remove()">✕</button></h4><div class="row">${fs.concat(COM).map(f=>`<label>${f[1]}<input type="number" name="${f[0]}" value="${f[2]}" min="0" step="any"></label>`).join('')}</div></div>`)}
+function cost(k,v){if(k=='eq')return v.d/(v.p*(1-v.f/100))*100+v.g;if(k=='re')return v.d/v.p*100+v.g;if(k=='ps')return v.d/(v.p*(1-v.f/100))*100;if(k=='bl')return v.i*(1-v.t/100);
+ const np=v.p*(1-v.f/100);let kd;if(!v.n)kd=v.i/np*100;else{let lo=0,hi=5;for(let j=0;j<200;j++){const r=(lo+hi)/2;let pv=v.rv/Math.pow(1+r,v.n);for(let t=1;t<=v.n;t++)pv+=v.i/Math.pow(1+r,t);pv>np?lo=r:hi=r}kd=(lo+hi)/2*100}return kd*(1-v.t/100)}
+function calcCoC(){const S=[...document.querySelectorAll('#srcs .src')];if(!S.length)return msg('coc-m','err','Add at least one source of finance.');
+ const useM=$('wm').value=='m',R=[];
+ for(const e of S){const k=e.dataset.k,v={};e.querySelectorAll('input').forEach(i=>v[i.name]=parseFloat(i.value));
+  if(Object.values(v).some(x=>isNaN(x)||x<0)||('p'in v&&v.p<=0)||('f'in v&&v.f>=100))return msg('coc-m','err',`Check the values for "${SRC[k][0]}": use non-negative numbers, a price above 0 and flotation below 100%.`);
+  R.push({n:SRC[k][0],c:cost(k,v),w:useM?v.mv:v.bv})}
+ const tot=R.reduce((a,x)=>a+x.w,0);if(tot<=0)return msg('coc-m','err','Total capital must be greater than 0.');
+ msg('coc-m','','');const wacc=R.reduce((a,x)=>a+x.c*x.w/tot,0);
+ $('coc-k').innerHTML=kpi('WACC',pc(wacc))+kpi('Total capital',inr(tot))+kpi('Weights basis',useM?'Market value':'Book value');
+ $('coc-t').innerHTML=`<table><thead><tr><th>Source</th><th>Cost</th><th>Amount</th><th>Weight</th><th>Weighted cost</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x.n}</td><td>${pc(x.c)}</td><td>${inr(x.w)}</td><td>${pc(x.w/tot*100)}</td><td>${pc(x.c*x.w/tot)}</td></tr>`).join('')}</tbody></table>`;
+ $('coc-o').style.display='block';mk('c1','doughnut',R.map(x=>x.n),R.map(x=>x.w));$('k1').textContent=pc(wacc);
+ addH('WACC',R.map(x=>x.n).join(', ')+' ('+(useM?'market':'book')+' weights)','WACC '+pc(wacc))}
+addSrc();
+
+/* ---------- Capital Budgeting ---------- */
+function yrsRender(){const n=Math.max(1,Math.min(30,Math.round(num('yrs'))||1)),e=$('cft').value=='e';
+ $('cfs').innerHTML='<div class="row">'+(e?'<label>Annual net cash inflow (₹)<input id="cf0" type="number" value="36000"></label>':Array.from({length:n},(_,i)=>`<label>Year ${i+1} net cash flow (₹)<input class="cf" type="number" value="${[30000,35000,40000,35000,30000][i]||30000}"></label>`).join(''))+'</div>'}
+yrsRender();
+function calcCB(){const inv=num('inv'),n=Math.round(num('yrs')),r=num('dr')/100,tx=num('tx'),ra=parseFloat($('rarr').value);
+ const cf=$('cft').value=='e'?Array(n).fill(num('cf0')):[...document.querySelectorAll('.cf')].map(i=>parseFloat(i.value));
+ if([inv,n,r,tx,...cf].some(isNaN)||inv<=0||n<1||r<0||cf.length!=n||cf.some(c=>c<=0))return msg('cb-m','err','Enter a positive investment, at least 1 year, a discount rate of 0 or more, and a positive cash flow for every year.');
+ msg('cb-m','','');let cum=-inv,cd=-inv,pb=null,dp=null,pv=0,rows='';const cs=[-inv];
+ cf.forEach((c,i)=>{const t=i+1,df=Math.pow(1+r,-t),d=c*df,p0=cum,p1=cd;cum+=c;cd+=d;pv+=d;cs.push(cum);if(pb==null&&cum>=0)pb=t-1+(-p0)/c;if(dp==null&&cd>=0)dp=t-1+(-p1)/d;
+  rows+=`<tr><td>${t}</td><td>${inr(c)}</td><td>${inr(cum)}</td><td>${df.toFixed(4)}</td><td>${inr(d)}</td><td>${inr(cd)}</td></tr>`});
+ const npv=pv-inv,pi=pv/inv,dep=inv/n,arr=((cf.reduce((a,b)=>a+b,0)/n-dep)*(1-tx/100))/(inv/2)*100;
+ const f=x=>cf.reduce((a,c,i)=>a+c/Math.pow(1+x,i+1),0)-inv;let lo=-.99,hi=10,irr=null;
+ if(f(lo)*f(hi)<0){for(let j=0;j<200;j++){const m=(lo+hi)/2;f(lo)*f(m)<=0?hi=m:lo=m}irr=(lo+hi)/2*100}
+ const yr=x=>x==null?'Not recovered':x.toFixed(2)+' yrs',irrT=irr==null?'N/A':pc(irr);
+ $('cb-k').innerHTML=kpi('Payback',yr(pb))+kpi('Discounted payback',yr(dp))+kpi('ARR',pc(arr))+kpi('NPV',inr(npv))+kpi('IRR',irrT)+kpi('Profitability index',pi.toFixed(2));
+ const pass=[npv>0,irr!=null&&irr>r*100,pi>1].filter(Boolean).length,cls=pass==3?'ok':pass==0?'err':'warn',vd=pass==3?'ACCEPT':pass==0?'REJECT':'MARGINAL';
+ $('cb-r').innerHTML=`<div class="m ${cls}"><b>${vd}: ${esc($('pn').value)}.</b> NPV is ${npv>0?'positive':'negative'} (${inr(npv)}), IRR ${irrT} against a ${pc(r*100)} discount rate, PI ${pi.toFixed(2)}.${isNaN(ra)?'':` ARR ${pc(arr)} is ${arr>=ra?'above':'below'} the required ${pc(ra)}.`}</div>`;
+ $('cb-t').innerHTML=`<table><thead><tr><th>Year</th><th>Cash flow</th><th>Cumulative</th><th>Discount factor</th><th>Present value</th><th>Cumulative PV</th></tr></thead><tbody>${rows}</tbody></table>`;
+ $('cb-o').style.display='block';mk('c3','line',cs.map((_,i)=>'Year '+i),cs,'Cumulative cash flow');$('k2').textContent=inr(npv);
+ addH('Capital Budgeting',`${$('pn').value}: ${inr(inv)} | ${n} yr | ${pc(r*100)}`,`NPV ${inr(npv)}, IRR ${irrT} (${vd})`)}
+
+/* ---------- Working Capital ---------- */
+const WF=[['inv','Inventory (avg) (₹)',120000],['rec','Receivables (avg) (₹)',150000],['pay','Payables (avg) (₹)',90000],['cash','Cash and bank (₹)',40000],['oca','Other current assets (₹)',20000],['cl','Total current liabilities (₹)',140000],['cogs','Cost of goods sold, annual (₹)',900000],['sales','Credit sales, annual (₹)',1200000],['pur','Credit purchases, annual (₹)',800000],['days','Days in year',365]];
+$('wf').innerHTML=WF.map(f=>`<label>${f[1]}<input id="w_${f[0]}" type="number" min="0" value="${f[2]}"></label>`).join('');
+function calcWC(){const v={};WF.forEach(f=>v[f[0]]=parseFloat($('w_'+f[0]).value));
+ if(Object.values(v).some(x=>isNaN(x)||x<0)||!v.cogs||!v.sales||!v.pur||!v.days)return msg('wc-m','err','Fill every field with a non-negative number. COGS, credit sales, credit purchases and days must be above 0.');
+ msg('wc-m','','');const ca=v.inv+v.rec+v.cash+v.oca,nwc=ca-v.cl,ihp=v.inv/v.cogs*v.days,dcp=v.rec/v.sales*v.days,cpp=v.pay/v.pur*v.days,oc=ihp+dcp,ccc=oc-cpp,cr=v.cl?ca/v.cl:Infinity,rc=[];
+ if(nwc<0)rc.push(['err','Net working capital is negative: short-term obligations exceed current assets. Raise long-term funds or reduce current liabilities.']);else if(cr<1.2)rc.push(['warn',`Current ratio is ${cr.toFixed(2)}. Aim for about 1.5 or higher.`]);else rc.push(['ok',`Liquidity looks healthy: current ratio ${cr==Infinity?'n/a (no liabilities)':cr.toFixed(2)}.`]);
+ if(ihp>60)rc.push(['warn','Inventory is held over 60 days. Tighten stock levels and order closer to demand.']);
+ if(dcp>45)rc.push(['warn','Customers take over 45 days to pay. Offer early-payment discounts and follow up overdue accounts.']);
+ if(cpp>45)rc.push(['warn','Suppliers are paid after 45+ days. MSME suppliers must be paid within 45 days under the MSMED Act.']);else if(cpp<30)rc.push(['warn','Suppliers are paid in under 30 days. Negotiate longer terms, within legal limits, to free up cash.']);
+ if(ccc>60)rc.push(['warn','Cash conversion cycle exceeds 60 days. Shorten inventory and receivable periods first.']);if(rc.length==1&&rc[0][0]=='ok')rc.push(['ok','Cycle days are within common benchmarks.']);
+ $('wc-k').innerHTML=kpi('Gross working capital',inr(ca))+kpi('Net working capital',inr(nwc))+kpi('Inventory holding',ihp.toFixed(1)+' days')+kpi('Debtor collection',dcp.toFixed(1)+' days')+kpi('Creditor payment',cpp.toFixed(1)+' days')+kpi('Operating cycle',oc.toFixed(1)+' days')+kpi('Cash conversion cycle',ccc.toFixed(1)+' days');
+ $('wc-r').innerHTML=rc.map(r=>`<div class="m ${r[0]}">${r[1]}</div>`).join('');$('wc-o').style.display='block';
+ mk('c5','bar',['Inventory','Debtors','Creditors','Operating cycle','Cash conversion'],[ihp,dcp,cpp,oc,ccc].map(x=>+x.toFixed(1)),'Days');$('k3').textContent=inr(nwc);$('k4').textContent=ccc.toFixed(1)+' days';
+ addH('Working Capital',`CA ${inr(ca)} | CL ${inr(v.cl)}`,`NWC ${inr(nwc)}, CCC ${ccc.toFixed(1)} days`)}
+
+$('hf').innerHTML='<option value="">All calculators</option>'+CALCS.map(c=>c.title).concat(['WACC','Capital Budgeting','Working Capital']).map(t=>`<option>${t}</option>`).join('');$('hf').onchange=renderH;renderH();
+</script></body></html>
