@@ -119,6 +119,7 @@ function resetTVM(id){const c=CALCS.find(x=>x.id==id);c.fields.forEach(f=>{$(`${
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.calc)calcTVM(b.dataset.calc);if(b.dataset.reset)resetTVM(b.dataset.reset);if(b.dataset.del){const h=loadH();h.splice(+b.dataset.del,1);saveH(h);renderH()}});
 
 /* ---------- Cost of Capital ---------- */
+ 
 const DEBT=[['i','Annual interest per unit (₹)',10],['p','Issue price (₹)',98],['f','Flotation cost (%)',2],['rv','Redemption value (₹)',100],['n','Years to maturity (0 = perpetual)',5],['t','Tax rate (%)',25]],COM=[['bv','Book value (₹)',500000],['mv','Market value (₹)',550000]];
 const SRC={eq:['Equity Shares',[['d','Expected dividend D1 (₹)',5],['p','Market price P0 (₹)',100],['f','Flotation cost (%)',2],['g','Growth rate (%)',6]]],re:['Retained Earnings',[['d','Expected dividend D1 (₹)',5],['p','Market price P0 (₹)',100],['g','Growth rate (%)',6]]],ps:['Preference Shares',[['d','Annual dividend per share (₹)',9],['p','Issue price (₹)',100],['f','Flotation cost (%)',2]]],bl:['Bank Loan',[['i','Interest rate (%)',10],['t','Tax rate (%)',25]]],db:['Debentures',DEBT],bd:['Bonds',DEBT]};
 let sid=0;
